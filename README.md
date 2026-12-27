@@ -51,7 +51,7 @@ Hoy una auxiliar contable contesta el WhatsApp de la oficina: qué documentos ll
 
 ## 2. Arquitectura del workflow
 
-![Canvas del workflow](capturas/01-canvas.png)
+![Canvas del workflow](01-canvas.png)
 
 | Bloque | Nodos | Por qué está ahí |
 |---|---|---|
@@ -185,9 +185,9 @@ Formato de salida (Structured Output Parser):
 | Fuera de alcance | Webhook `{"telefono":"573150000000","mensaje":"¿Quién ganó el partido de fútbol anoche?"}` | `fuera_de_alcance`: "En Contable Ágil solo atendemos consultas sobre contabilidad, impuestos y los servicios de nuestra oficina..." |
 | Mensaje vacío | Webhook `{"telefono":"573104445566","mensaje":"   "}` | Rama de validación: "No recibí su mensaje completo..." sin llamar al LLM. |
 
-![Ejecución exitosa: responder](capturas/02-ejecucion-responder.png)
-![Camino del Switch hasta la respuesta](capturas/03-ruta-responder.png)
-![Fuera de alcance](capturas/05-fuera-de-alcance.png)
+![Ejecución exitosa: responder](02-ejecucion-responder.png)
+![Camino del Switch hasta la respuesta](03-ruta-responder.png)
+![Fuera de alcance](05-fuera-de-alcance.png)
 
 ---
 
@@ -195,7 +195,7 @@ Formato de salida (Structured Output Parser):
 
 - `workflow-agente-rag.json`: workflow exportado de n8n (sin API keys; las credenciales solo aparecen por nombre).
 - `README.md`: este documento.
-- `capturas/`: canvas y ejecuciones de prueba.
+- Imágenes `01` a `05`: canvas y ejecuciones de prueba.
 
 ## 10. Cómo reproducirlo
 
