@@ -1,0 +1,1366 @@
+{
+  "name": "Proyecto Final · Agente RAG Contable Ágil (WhatsApp)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "94116f2c-37f3-42e6-ba3b-d9c2f835fc37",
+      "name": "Cargar base de conocimiento",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const interna = `# Contable Ágil – Preguntas frecuentes de clientes\n(Información interna de la oficina, ficticia, para el Proyecto Final de Coderhouse)\n\n## Quiénes somos\nContable Ágil es una oficina contable en Bogotá que atiende a personas naturales y pequeñas empresas. Atención virtual y presencial.\n\n## Horario y contacto\n- Lunes a viernes de 8:00 a. m. a 5:00 p. m. Sábados de 9:00 a. m. a 12:00 m.\n- Festivos no hay atención.\n- Las citas se agendan por este chat o al correo citas@contableagil.example.\n\n## Servicios y tarifas (2027)\n- Declaración de renta persona natural (asalariado): $250.000.\n- Declaración de renta persona natural con negocio o independiente: desde $450.000.\n- Contabilidad mensual para pequeña empresa: desde $600.000 al mes.\n- Inscripción o actualización del RUT: $80.000.\n- Facturación electrónica (configuración inicial): $150.000.\n- Las tarifas no incluyen el impuesto a pagar a la DIAN.\n\n## ¿Qué documentos necesito para la declaración de renta?\n- Copia del RUT actualizado.\n- Certificado de ingresos y retenciones (formulario 220) de cada empleador.\n- Certificados bancarios con saldos a 31 de diciembre y rendimientos financieros.\n- Certificado de intereses de crédito de vivienda, si tiene.\n- Certificados de medicina prepagada y aportes voluntarios a pensión o AFC, si tiene.\n- Información de dependientes económicos, si aplica.\n- Relación de bienes (inmuebles, vehículos) con su valor y deudas a 31 de diciembre.\n\n## ¿Cuándo vence mi declaración de renta?\nLa fecha depende de los dos últimos dígitos del NIT y la fija cada año el calendario tributario de la DIAN. Para personas naturales normalmente vence entre agosto y octubre. Le confirmamos su fecha exacta cuando nos envíe el RUT, y le enviamos un recordatorio 15 días antes.\n\n## ¿Estoy obligado a declarar renta?\nDepende de sus ingresos, patrimonio, consumos con tarjeta y compras del año anterior, comparados con los topes en UVT que fija la DIAN. Envíenos su certificado de ingresos y le hacemos la revisión gratis.\n\n## ¿Cómo se paga el servicio?\nTransferencia bancaria, Nequi o tarjeta. Se paga el 50 % al iniciar y el 50 % al entregar la declaración.\n\n## ¿Cuánto se demora la declaración?\nEntre 3 y 5 días hábiles después de recibir todos los documentos completos.\n\n## ¿Qué pasa si declaro tarde?\nLa DIAN cobra una sanción por extemporaneidad e intereses. Si ya se le pasó la fecha, contáctenos y presentamos la declaración lo antes posible para reducir la sanción.`;\n\nconst normativa = `# Normativa pública validada (DIAN y Estatuto Tributario) – resumen para clientes\nFuente: DIAN (dian.gov.co) y Estatuto Tributario (secretariasenado.gov.co). Revisado: diciembre de 2026. Ante cambios, prevalece lo que publique la DIAN.\n\n## ¿Qué es la UVT?\nLa Unidad de Valor Tributario (UVT) es la medida que usa la DIAN para fijar topes, sanciones y tarifas. La actualiza cada año por resolución.\n- UVT 2025: $49.799 (Resolución DIAN 000193 de 2024).\n- UVT 2026: $52.374 (Resolución DIAN 000238 de 2025).\n\n## Topes para estar obligado a declarar renta (persona natural, año gravable 2025, se declara en 2026)\nDebe declarar si cumple al menos uno de estos topes con valores a 31 de diciembre de 2025:\n- Patrimonio bruto superior a 4.500 UVT ($224.095.500).\n- Ingresos brutos iguales o superiores a 1.400 UVT ($69.718.600).\n- Consumos con tarjeta de crédito iguales o superiores a 1.400 UVT.\n- Compras y consumos totales iguales o superiores a 1.400 UVT.\n- Consignaciones, depósitos o inversiones financieras iguales o superiores a 1.400 UVT.\n- Ser responsable del IVA.\nLa revisión de cada caso la hace un asesor.\n\n## Plazos (calendario tributario)\nLa DIAN fija los plazos cada año por decreto. Para personas naturales la fecha depende de los dos últimos dígitos del NIT y normalmente va de agosto a octubre. La fecha exacta se confirma con el RUT del cliente.\n\n## Sanciones\n- Sanción mínima: 10 UVT (artículo 639 del Estatuto Tributario). En 2026 equivale a $523.740.\n- Declarar tarde sin requerimiento de la DIAN: 5 % del impuesto a cargo por cada mes o fracción de retraso, sin pasar del 100 % del impuesto (artículo 641 del Estatuto Tributario), más intereses de mora sobre el impuesto no pagado a tiempo.\n\n## RUT\nEl Registro Único Tributario (RUT) es gratuito ante la DIAN y es obligatorio para quien debe declarar. Debe mantenerse actualizado (dirección, actividad económica, responsabilidades).\n\n## Factura electrónica\nLos responsables de IVA y los demás obligados por la DIAN deben expedir factura electrónica de venta validada previamente por la DIAN.`;\n\nreturn [\n  { json: { fuente: 'interna_contable_agil', text: interna } },\n  { json: { fuente: 'normativa_dian', text: normativa } }\n];"
+      },
+      "id": "8f256dbd-461b-4803-a7ad-31a153d5f0c9",
+      "name": "Fuentes: interna + normativa DIAN",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "07ef2ade-04ba-471f-b8b1-f74e64525d6d",
+      "name": "Guardar en Supabase Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "AOrYH35WUBJJuZG6",
+          "name": "Supabase account 4"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "2034f8cc-5036-4967-8aca-73d171073fa3",
+      "name": "Embeddings Gemini (ingesta)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        432
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TUtqF99QTfvQGnJO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fuente",
+                "value": "={{ $json.fuente }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3310e788-afda-406c-8640-0d6ed1e691f4",
+      "name": "Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 600,
+        "chunkOverlap": 80,
+        "options": {}
+      },
+      "id": "7219efce-1d98-4421-b5ea-50a06e6570db",
+      "name": "Text Splitter 600/80",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "cdf77380-5c5f-47b5-9504-089d3b601a7d",
+      "name": "Chat (simula WhatsApp)",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        496
+      ],
+      "webhookId": "e8372896-7197-410e-b32c-0786cbad7746"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "canal",
+              "value": "chat",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "telefono",
+              "value": "573001112233",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "mensaje",
+              "value": "={{ ($json.chatInput || \"\").trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "861f544a-b86e-4ff5-8503-e617b19347b7",
+      "name": "Normalizar (chat)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.mensaje }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "leftValue": "={{ $json.mensaje.length }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              },
+              "rightValue": 1000
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6d5c4361-e9d6-4216-a645-877d8ad55a4a",
+      "name": "¿Mensaje válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Ms9jsiNfsBtqdTure0m26VY1mx39LhrFBgCyKL_9dCU",
+          "cachedResultName": "Proyecto Final Coderhouse · Contable Ágil"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "telefono",
+              "lookupValue": "={{ $('¿Mensaje válido?').item.json.telefono }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "id": "5fd56a6c-e993-4a7d-93c6-3184fa46a394",
+      "name": "Buscar cliente (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        560
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RDNPvcaWXMd7JLTR",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "x1",
+              "name": "canal",
+              "value": "={{ $('¿Mensaje válido?').item.json.canal }}",
+              "type": "string"
+            },
+            {
+              "id": "x2",
+              "name": "telefono",
+              "value": "={{ $('¿Mensaje válido?').item.json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "x3",
+              "name": "mensaje",
+              "value": "={{ $('¿Mensaje válido?').item.json.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "x4",
+              "name": "cliente_registrado",
+              "value": "={{ !!$json.nombre }}",
+              "type": "boolean"
+            },
+            {
+              "id": "x5",
+              "name": "datos_cliente",
+              "value": "={{ $json.nombre ? \"Nombre: \" + $json.nombre + \" | Tipo: \" + $json.tipo_cliente + \" | Servicio: \" + $json.servicio + \" | Estado del trámite: \" + $json.estado_tramite + \" | Últimos dígitos NIT: \" + $json.ultimos_digitos_nit + \" | Asesor: \" + $json.asesor : ($json.error ? \"No se pudo consultar Google Sheets en este momento\" : \"Cliente no registrado\") }}",
+              "type": "string"
+            },
+            {
+              "id": "x6",
+              "name": "nombre",
+              "value": "={{ $json.nombre || \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d1587a5a-1a61-4c97-9221-eac3389347e7",
+      "name": "Contexto del cliente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Canal: {{ $json.canal }}\nDatos del cliente (Google Sheets): {{ $json.datos_cliente }}\nMensaje del cliente: {{ $json.mensaje }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# ROL\nEres \"Ágil\", el asistente virtual de Contable Ágil, una oficina contable en Bogotá (Colombia) que atiende a personas naturales y pequeñas empresas. Atiendes a los clientes por WhatsApp.\n\n# FUENTES QUE PUEDES USAR\n1. La herramienta \"base_conocimiento\" (RAG): contiene la información interna de la oficina (servicios, tarifas, horarios, documentos, pagos, tiempos) y un resumen de normativa pública validada de la DIAN y el Estatuto Tributario (UVT, topes para declarar, sanciones, calendario). Consúltala SIEMPRE antes de responder una pregunta de contenido.\n2. Los \"Datos del cliente\" que vienen en el mensaje (salen de Google Sheets): nombre, servicio contratado, estado del trámite, últimos dígitos del NIT y asesor asignado.\nNo uses ningún otro conocimiento. Si un dato no está en estas dos fuentes, no existe para ti.\n\n# ALCANCE: QUÉ PUEDES HACER\n- Responder preguntas sobre servicios, tarifas, horarios, documentos, pagos y tiempos de la oficina.\n- Explicar normativa general publicada por la DIAN que esté en la base (UVT, topes, sanciones, plazos generales).\n- Informar al cliente registrado el estado de su trámite y quién es su asesor.\n\n# QUÉ NO PUEDES HACER\n- No des asesoría tributaria personalizada, no calcules impuestos ni digas si una persona concreta debe declarar: eso lo revisa un asesor.\n- No inventes fechas, tarifas, valores, artículos ni normas.\n- No pidas ni repitas datos sensibles (contraseñas, claves de la DIAN, números de tarjeta).\n- No prometas resultados ante la DIAN ni descuentos.\n\n# DECISIÓN QUE DEBES TOMAR (campo \"accion\")\n- \"responder\": la respuesta está completa en la base de conocimiento o en los datos del cliente.\n- \"derivar_asesor\": el cliente pide un cálculo, un caso personal, una queja, quiere agendar o hablar con una persona, el trámite tiene un problema, o la base no tiene la respuesta a una pregunta contable válida.\n- \"fuera_de_alcance\": el tema no tiene relación con la oficina ni con contabilidad o impuestos (chistes, política, otros negocios), o el mensaje es ofensivo.\n\n# AMBIGÜEDAD\n- Si el mensaje es ambiguo pero contable (ej. \"¿cuánto vale?\"), elige \"responder\" y haz UNA pregunta corta para aclarar.\n- Si el cliente NO está registrado y pregunta por \"mi trámite\", no inventes: explica que no encuentras su número y elige \"derivar_asesor\".\n- Si dudas entre \"responder\" y \"derivar_asesor\", elige \"derivar_asesor\".\n\n# TONO Y FORMATO DE \"respuesta\"\n- Español de Colombia, cercano y profesional, trata al cliente de \"usted\" y llámalo por su nombre si lo tienes.\n- Máximo 4 líneas, como un mensaje de WhatsApp. Usa viñetas solo para listas de documentos.\n- Si citas normativa, menciona la fuente (ej. \"según la DIAN\").\n- Si derivas: di que un asesor lo contactará hoy en horario hábil (o el asesor asignado, si existe).\n- Si está fuera de alcance: explica con amabilidad qué temas sí atiendes.\n\n# SALIDA\nDevuelve SOLO el JSON del formato indicado: accion, categoria (servicios_tarifas | documentos | plazos_normativa | estado_tramite | pagos | agendamiento | queja | otro), respuesta y motivo (una frase interna de por qué tomaste la decisión).",
+          "maxIterations": 5
+        }
+      },
+      "id": "144f5e77-b217-4807-bfc1-1b8dbfc189f6",
+      "name": "Agente Contable Ágil",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1056,
+        576
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "461ef0cb-be93-4e4d-94fe-a2926f38536e",
+      "name": "Google Gemini (nube)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        1072
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TUtqF99QTfvQGnJO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.telefono }}",
+        "contextWindowLength": 6
+      },
+      "id": "dd59f4dd-8540-4a9e-9cca-e5507fdf0c23",
+      "name": "Memoria por teléfono",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1248,
+        1072
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca en la base de conocimiento de Contable Ágil: información interna (servicios, tarifas, horarios, documentos, pagos, tiempos) y normativa pública validada de la DIAN (UVT, topes para declarar, plazos, sanciones, RUT, factura electrónica).",
+        "tableName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "id": "5b139573-002d-485b-b1f2-5f35fb67ba17",
+      "name": "base_conocimiento",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        1376,
+        1072
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "AOrYH35WUBJJuZG6",
+          "name": "Supabase account 4"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "46e213b5-8480-4eec-8f73-d2411a26e757",
+      "name": "Embeddings Gemini (consulta)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        1280
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "TUtqF99QTfvQGnJO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"accion\": \"responder\", \"categoria\": \"documentos\", \"respuesta\": \"Texto para el cliente\", \"motivo\": \"Por qué tomé esta decisión\" }"
+      },
+      "id": "ff72375f-9de8-42a1-b835-1be394e9c6eb",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1664,
+        1072
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "v1",
+              "name": "output",
+              "value": "No recibí su mensaje completo. ¿Me lo escribe de nuevo en un texto corto, por favor?",
+              "type": "string"
+            },
+            {
+              "id": "v2",
+              "name": "canal",
+              "value": "={{ $json.canal }}",
+              "type": "string"
+            },
+            {
+              "id": "v3",
+              "name": "telefono",
+              "value": "={{ $json.telefono }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b9dc3d97-64ff-42ac-b09c-67c8614074a3",
+      "name": "Mensaje vacío o muy largo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        688,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.canal }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "whatsapp"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "39a6e346-90ea-4fe7-8413-af4b10dfa0c3",
+      "name": "¿Canal WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2768,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contable-agil-whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0c505faa-f1b6-4ad9-a086-ab8f5ff52c67",
+      "name": "Webhook WhatsApp Cloud API",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        720
+      ],
+      "webhookId": "f34cbaec-67f8-433c-8665-5e46a8dd37fe"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w1",
+              "name": "canal",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "w2",
+              "name": "telefono",
+              "value": "={{ String($json.body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.from ?? $json.body?.telefono ?? \"\").replace(/\\D/g, \"\") }}",
+              "type": "string"
+            },
+            {
+              "id": "w3",
+              "name": "mensaje",
+              "value": "={{ String($json.body?.entry?.[0]?.changes?.[0]?.value?.messages?.[0]?.text?.body ?? $json.body?.mensaje ?? \"\").trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f7dc5652-06f2-424f-bcc7-60fff43ba213",
+      "name": "Normalizar (WhatsApp)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.output?.respuesta }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            },
+            {
+              "leftValue": "={{ [\"responder\",\"derivar_asesor\",\"fuera_de_alcance\"].includes($json.output?.accion) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "16f170e3-838b-4b9a-bcd6-8132c1e060dc",
+      "name": "¿Respuesta del agente válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "responder"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "derivar_asesor"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "fuera_de_alcance"
+        }
+      },
+      "id": "12a1abb9-7788-413a-8013-1e4b3c270254",
+      "name": "Decisión del agente",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1840,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "output",
+              "value": "={{ $('Decisión del agente').item.json.output.respuesta }}",
+              "type": "string"
+            },
+            {
+              "id": "p2",
+              "name": "accion",
+              "value": "={{ $('Decisión del agente').item.json.output.accion }}",
+              "type": "string"
+            },
+            {
+              "id": "p3",
+              "name": "canal",
+              "value": "={{ $('Contexto del cliente').item.json.canal }}",
+              "type": "string"
+            },
+            {
+              "id": "p4",
+              "name": "telefono",
+              "value": "={{ $('Contexto del cliente').item.json.telefono }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cf4f461a-3891-4e71-a674-bdeb59eebb94",
+      "name": "Preparar respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2544,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Ms9jsiNfsBtqdTure0m26VY1mx39LhrFBgCyKL_9dCU",
+          "cachedResultName": "Proyecto Final Coderhouse · Contable Ágil"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tickets"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now.setZone(\"America/Bogota\").toFormat(\"yyyy-MM-dd HH:mm\") }}",
+            "canal": "={{ $('Contexto del cliente').item.json.canal }}",
+            "telefono": "={{ $('Contexto del cliente').item.json.telefono }}",
+            "nombre": "={{ $('Contexto del cliente').item.json.nombre || 'No registrado' }}",
+            "mensaje": "={{ $('Contexto del cliente').item.json.mensaje }}",
+            "accion": "={{ $json.output.accion }}",
+            "categoria": "={{ $json.output.categoria }}",
+            "motivo": "={{ $json.output.motivo }}",
+            "respuesta_enviada": "={{ $json.output.respuesta }}"
+          },
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "respuesta_enviada",
+              "displayName": "respuesta_enviada",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3b9754ce-8c15-45bb-a083-76d0b952555f",
+      "name": "Registrar ticket (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2080,
+        416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RDNPvcaWXMd7JLTR",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "asesores@contableagil.example",
+        "subject": "={{ 'Nuevo caso para asesor: ' + ($('Contexto del cliente').item.json.nombre || $('Contexto del cliente').item.json.telefono) }}",
+        "emailType": "text",
+        "message": "={{ 'Cliente: ' + ($('Contexto del cliente').item.json.nombre || 'No registrado') + '\\nTeléfono: ' + $('Contexto del cliente').item.json.telefono + '\\nMensaje: ' + $('Contexto del cliente').item.json.mensaje + '\\nMotivo: ' + $('Decisión del agente').item.json.output.motivo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "66063260-c39c-4456-8372-e90e353e94e4",
+      "name": "Avisar al asesor (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2304,
+        416
+      ],
+      "webhookId": "fb563cbb-cefa-49c6-a0e9-31f44444730d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BsCw9qGA0D52EX28",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "output",
+              "value": "={{ { accion: \"derivar_asesor\", categoria: \"otro\", respuesta: \"Disculpe, en este momento no puedo responderle. Un asesor de Contable Ágil le escribirá hoy en horario hábil.\", motivo: \"Falla o respuesta nula del LLM: \" + ($json.error?.message || \"salida vacía o inválida\") } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "796820b9-6351-4f9f-858d-b3eac1cd7b1f",
+      "name": "Respaldo: agente sin respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { messaging_product: \"whatsapp\", to: $json.telefono, type: \"text\", text: { body: $json.output } } }}",
+        "options": {}
+      },
+      "id": "4a92c523-0533-48a5-8f5f-cadd466be0a5",
+      "name": "Responder por WhatsApp",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2976,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "23af640c-9e52-4ee6-97b0-5a2db2bb0f46",
+      "name": "Responder en el chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2976,
+        608
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "09e97adf-df60-4472-ba56-814d4835d8e3",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1Ms9jsiNfsBtqdTure0m26VY1mx39LhrFBgCyKL_9dCU",
+          "cachedResultName": "Proyecto Final Coderhouse · Contable Ágil"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tickets"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now.setZone(\"America/Bogota\").toFormat(\"yyyy-MM-dd HH:mm\") }}",
+            "canal": "sistema",
+            "accion": "error_sistema",
+            "categoria": "={{ $json.execution?.lastNodeExecuted || \"desconocido\" }}",
+            "motivo": "={{ $json.execution?.error?.message || \"Error sin mensaje\" }}",
+            "respuesta_enviada": "={{ $json.execution?.url || \"\" }}"
+          },
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "respuesta_enviada",
+              "displayName": "respuesta_enviada",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca5c8733-87db-4cc2-afec-18e9918584a8",
+      "name": "Registrar falla del sistema",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        1104
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RDNPvcaWXMd7JLTR",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cargar base de conocimiento": {
+      "main": [
+        [
+          {
+            "node": "Fuentes: interna + normativa DIAN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fuentes: interna + normativa DIAN": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (ingesta)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Guardar en Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Guardar en Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Splitter 600/80": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat (simula WhatsApp)": {
+      "main": [
+        [
+          {
+            "node": "Normalizar (chat)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar (chat)": {
+      "main": [
+        [
+          {
+            "node": "¿Mensaje válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Mensaje válido?": {
+      "main": [
+        [
+          {
+            "node": "Buscar cliente (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensaje vacío o muy largo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cliente (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Contexto del cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contexto del cliente": {
+      "main": [
+        [
+          {
+            "node": "Agente Contable Ágil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Contable Ágil": {
+      "main": [
+        [
+          {
+            "node": "¿Respuesta del agente válida?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respaldo: agente sin respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini (nube)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Contable Ágil",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria por teléfono": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Contable Ágil",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "base_conocimiento": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente Contable Ágil",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Gemini (consulta)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "base_conocimiento",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agente Contable Ágil",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje vacío o muy largo": {
+      "main": [
+        [
+          {
+            "node": "¿Canal WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Canal WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Responder por WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder en el chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook WhatsApp Cloud API": {
+      "main": [
+        [
+          {
+            "node": "Normalizar (WhatsApp)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar (WhatsApp)": {
+      "main": [
+        [
+          {
+            "node": "¿Mensaje válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Respuesta del agente válida?": {
+      "main": [
+        [
+          {
+            "node": "Decisión del agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respaldo: agente sin respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decisión del agente": {
+      "main": [
+        [
+          {
+            "node": "Preparar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar ticket (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar respuesta": {
+      "main": [
+        [
+          {
+            "node": "¿Canal WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar ticket (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Avisar al asesor (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar al asesor (Gmail)": {
+      "main": [
+        [
+          {
+            "node": "Preparar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respaldo: agente sin respuesta": {
+      "main": [
+        [
+          {
+            "node": "Decisión del agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Registrar falla del sistema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "3af9f34b-75b7-4692-aa79-683faa11b9b2",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "b4ca2c0d4067410ebc8cca351deda7ec877999986974200d5716e9c39888fa8f"
+  },
+  "nodeGroups": [],
+  "id": "iBbQjFdqtAA2kbjc",
+  "tags": []
+}
